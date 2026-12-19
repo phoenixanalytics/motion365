@@ -1,0 +1,12 @@
+
+target/
+dbt_packages/
+logs/
+.env
+.venv/
+profiles.yml
+*.p8
+*.pem
+*.csv
+*.gz
+.DS_Store
