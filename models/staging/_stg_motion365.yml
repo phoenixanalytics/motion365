@@ -15,7 +15,7 @@ models:
         description: surname
         data_tests:
           - not_null     
-      - name: address
+      - name: user_address
         description: street address, if supplied
       - name: city
         description: UK city/town, if supplied; populated for in-person PT customers
@@ -37,7 +37,7 @@ models:
         description: UTC time of registration
         data_tests:
           - not_null 
-      - name: status
+      - name: account_status
         description: "current account state: active, deactivated, deleted, suspended, spam"
         data_tests:
           - not_null 
