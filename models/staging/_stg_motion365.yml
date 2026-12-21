@@ -1,0 +1,474 @@
+models:
+  - name: stg_motion365_users
+    description: one row per registered user
+    columns:
+      - name: user_id
+        description: unique registered-user identifier (PK)
+        data_tests:
+          - unique
+          - not_null
+      - name: first_name
+        description: given name
+        data_tests:
+          - not_null    
+      - name: last_name
+        description: surname
+        data_tests:
+          - not_null     
+      - name: address
+        description: street address, if supplied
+      - name: city
+        description: UK city/town, if supplied; populated for in-person PT customers
+      - name: postcode
+        description: UK postcode, if supplied
+      - name: country
+        description: Country of residence
+      - name: dob
+        description: date of birth YYYY-MM-DD; at least 18 at registration
+        data_tests:
+          - not_null    
+      - name: gender
+        description: self-reported gender or undisclosed
+      - name: email
+        description: user email
+        data_tests:
+          - not_null 
+      - name: registration_timestamp
+        description: UTC time of registration
+        data_tests:
+          - not_null 
+      - name: status
+        description: "current account state: active, deactivated, deleted, suspended, spam"
+        data_tests:
+          - not_null 
+          - accepted_values:
+              arguments:
+                values: ['active', 'suspended', 'spam', 'deleted', 'deactivated']
+      - name: status_updated_timestamp
+        description: when current non-active status was applied
+      - name: acquisition_channel
+        description: acquisition attribution
+      - name: registration_platform
+        description: "registration platform: iOS, Android or web"
+        data_tests:
+          - not_null 
+          - accepted_values:
+              arguments:
+                values: ['iOS', 'Android', 'web']
+      - name: fitness_level
+        description: latest self-reported fitness level
+      - name: fitness_goal
+        description: latest self-reported fitness goal
+      - name: preferred_workout_type
+        description: latest preferred workout category
+      - name: preferred_workout_duration
+        description: latest preferred duration (15, 30, 45, 60 minutes)
+      - name: weekly_workout_target
+        description: latest weekly workout target
+      - name: push_notifications_enabled
+        description: current push notification setting    
+        data_tests:
+          - not_null      
+      - name: marketing_consent
+        description: current marketing consent setting
+        data_tests:
+          - not_null   
+      - name: onboarding_completed
+        description: whether onboarding preferences were initially completed
+        data_tests:
+          - not_null       
+
+
+  - name: stg_motion365_products
+    description: one row per product
+    columns:
+      - name: product_id
+        description: unique product identifier (PK)
+        data_tests:
+          - unique
+          - not_null
+      - name: product_name
+        description: customer-facing product name
+        data_tests:
+          - not_null    
+      - name: product_category
+        description: Premium video, Virtual PT, In-person PT
+        data_tests:
+          - not_null     
+      - name: price
+        description: standard one-off purchase price in GBP, before promotions
+        data_tests:
+          - not_null   
+      - name: duration_months
+        description: service length in months (1, 3, 6, 9, 12, or 1275 for lifetime)
+        data_tests:
+          - not_null    
+          - accepted_values:
+              arguments:
+                values: [1, 3, 6, 9, 12, 1275] 
+                quote: false
+      - name: auto_renew
+        description: default automatic renewal eligibility; false for lifetime and PT
+        data_tests:
+          - not_null  
+      - name: session_entitlement
+        description: purchased PT session allowance (12 per month of duration); NULL for video
+      - name: launch_date
+        description: first sale date (YYYY-MM-DD); in-person PT launches 2026-01-01
+        data_tests:
+          - not_null  
+
+
+  - name: stg_motion365_videos
+    description: one row per video
+    columns:
+      - name: video_id
+        description: unique workout video identifier (PK)
+        data_tests:
+          - unique
+          - not_null
+      - name: video_name
+        description: video title
+        data_tests:
+          - not_null    
+      - name: exercise_category
+        description: HIIT, strength, yoga, lower body, upper body, bums and tums, pilates, stretching and mobility
+        data_tests:
+          - not_null   
+      - name: exercise_length_minutes
+        description: published video length, in minutes
+        data_tests:
+          - not_null    
+          - accepted_values:
+              arguments:
+                values: [15, 30, 45, 60] 
+                quote: false
+      - name: difficulty_level
+        description: beginner, intermediate, advanced
+        data_tests:
+          - not_null    
+          - accepted_values:
+              arguments:
+                values: ['beginner', 'intermediate', 'advanced']
+      - name: exercise_type
+        description: free or premium
+        data_tests:
+          - not_null  
+          - accepted_values:
+              arguments:
+                values: ['free', 'premium']
+      - name: equipment_required
+        description: equipment if specified. NULL may mean unspecified or no equipment
+      - name: library_added_date
+        description: first date available in catalogue
+        data_tests:
+          - not_null  
+      - name: library_removed_date
+        description: exclusive date retired; NULL if still available
+
+
+  - name: stg_motion365_trainers
+    description: one row per trainer
+    columns:
+      - name: trainer_id
+        description: unique trainer identifier (PK)
+        data_tests:
+          - unique
+          - not_null
+      - name: trainer_name
+        description: trainer full name
+        data_tests:
+          - not_null    
+      - name: trainer_city
+        description: city of in-person service; virtual sessions available nationwide
+        data_tests:
+          - not_null    
+      - name: trainer_speciality
+        description: primary workout speciality; all trainers offer general training
+        data_tests:
+          - not_null    
+      - name: trainer_start_date
+        description: date trainer joined Motion365
+        data_tests:
+          - not_null    
+      - name: trainer_end_date
+        description: date trainer left, if applicable
+            
+      
+  - name: stg_motion365_income
+    description: one row per transaction
+    columns:
+      - name: income_id
+        description: unique transaction identifier (PK)
+        data_tests:
+          - unique
+          - not_null
+      - name: user_id
+        description: FK to users
+        data_tests:
+          - not_null    
+          - relationships:
+              arguments:
+                to: ref('stg_motion365_users')
+                field: user_id
+      - name: product_id
+        description: FK to products
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_motion365_products')
+                field: product_id
+      - name: income_created_timestamp
+        description: UTC time of transaction
+        data_tests:
+          - not_null    
+      - name: income_service_start_date
+        description: UK local first date of intended service
+        data_tests:
+          - not_null    
+      - name: income_service_end_date
+        description: UK local exclusive end date of intended service
+        data_tests:
+          - not_null
+      - name: income_net_gbp_amount
+        description: GBP amount charged or attempted; negative on refunds. Filter successful transactions for cash collected
+        data_tests:
+          - not_null    
+      - name: income_service
+        description: product category, copied from products
+        data_tests:
+          - not_null    
+      - name: income_service_duration
+        description: Purchased service months; 1275 for lifetime
+        data_tests:
+          - not_null    
+      - name: subscription_id
+        description: Shared identifier across a single video subscription renewal chain; NULL for PT
+      - name: is_auto_renew
+        description: latest auto-renew setting for that particular term; false for failures/refunds/PT/lifetime
+        data_tests:
+          - not_null    
+      - name: auto_renew_cancelled_timestamp
+        description: latest timestamp when auto-renew disabled for this term, if retained
+      - name: income_status
+        description: successful, failed
+        data_tests:
+          - not_null  
+          - accepted_values:
+              arguments:
+                values: ['successful', 'failed']
+      - name: income_transaction_type
+        description: purchase, renewal, refund
+        data_tests:
+          - not_null  
+          - accepted_values:
+              arguments:
+                values: ['purchase', 'renewal', 'refund']
+      - name: original_income_id
+        description: FK to original income transaction, populated only for refunds
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_motion365_income')
+                field: income_id
+
+
+  - name: stg_motion365_pt_sessions
+    description: one row per PT session
+    columns:
+      - name: pt_session_id
+        description: unique booking ID (PK)
+        data_tests:
+          - unique
+          - not_null
+      - name: income_id
+        description: FK to original successful PT income purchase; identifies a specific package entitlement
+        data_tests:
+          - not_null 
+          - relationships:
+              arguments:
+                to: ref('stg_motion365_income')
+                field: income_id
+      - name: user_id
+        description: FK to users
+        data_tests:
+          - not_null 
+          - relationships:
+              arguments:
+                to: ref('stg_motion365_users')
+                field: user_id
+      - name: trainer_id
+        description: FK to trainers
+        data_tests:
+          - not_null 
+          - relationships:
+              arguments:
+                to: ref('stg_motion365_trainers')
+                field: trainer_id
+      - name: session_type
+        description: virtual or in_person
+        data_tests:
+          - not_null  
+          - accepted_values:
+              arguments:
+                values: ['virtual', 'in_person']
+      - name: booking_timestamp
+        description: UTC timestamp at booking
+        data_tests:
+          - not_null    
+      - name: scheduled_start_timestamp
+        description: UTC scheduled start
+        data_tests:
+          - not_null  
+      - name: scheduled_end_timestamp
+        description: UTC scheduled end (60-minute appointment)
+        data_tests:
+          - not_null  
+      - name: actual_start_timestamp
+        description: Actual UTC start, only for completed appointments
+      - name: actual_end_timestamp
+        description: actual UTC end, only for completed appointments
+      - name: session_status
+        description: completed, cancelled, no_show, scheduled
+        data_tests:
+          - not_null 
+          - accepted_values:
+              arguments:
+                values: ['completed', 'no_show', 'cancelled', 'scheduled']
+      - name: cancelled_timestamp
+        description: UTC cancellation timestamp if cancelled
+      - name: cancelled_by
+        description: user or trainer for cancellations
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['user', 'trainer']
+
+
+      
+  - name: stg_motion365_event_mapping
+    description: one row per event type
+    columns:
+      - name: event_id
+        description: unique event type code (PK); stored as text
+        data_tests:
+          - unique
+          - not_null
+      - name: event_name
+        description: human-readable event type name
+        data_tests:
+          - not_null 
+      - name: event_category
+        description: category used for grouping
+        data_tests:
+          - not_null 
+        
+
+  - name: stg_motion365_screen_mapping
+    description: one row per screen id
+    columns:
+      - name: screen_id
+        description: unique screen identifier (PK); stored as text
+        data_tests:
+          - unique
+          - not_null
+      - name: screen_name
+        description: human-readable screen name
+        data_tests:
+          - not_null 
+      - name: screen_category
+        description: category used for grouping
+        data_tests:
+          - not_null 
+      
+
+  - name: stg_motion365_events
+    description: one row per unique event occurrence after deduplication
+    columns:
+      - name: event_record_id
+        description: unique logical event occurrence identifier
+        data_tests:
+          - unique
+          - not_null
+      - name: user_id
+        description: FK to users
+        data_tests:
+          - not_null 
+          - relationships:
+              arguments:
+                to: ref('stg_motion365_users')
+                field: user_id
+      - name: event_id
+        description: FK to event_mapping identifying the event type 
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_motion365_event_mapping')
+                field: event_id
+      - name: event_timestamp
+        description: UTC time of event
+        data_tests:
+          - not_null 
+      - name: screen_id
+        description: FK to screen_mapping if a screen is applicable; NULL for background/payment events
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_motion365_screen_mapping')
+                field: screen_id
+      - name: session_id
+        description: Shared observed session ID; NULL for notification send/delivery/failure which may occur outside a session
+      - name: activation_source
+        description: in_app or push_notification when attribution applies; NULL elsewhere
+      - name: payment_activation_screen
+        description: FK to original screen_mapping code. Static throughout a checkout, including backend results
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_motion365_screen_mapping')
+                field: screen_id
+      - name: checkout_id
+        description: Shared checkout journey ID for payment events; NULL elsewhere
+      - name: product_id
+        description: FK to products for payment/renewal-setting events as applicable
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_motion365_products')
+                field: product_id
+      - name: payment_amount
+        description: positive GBP amount on successful user-initiated payment event only; not net of refunds
+      - name: video_id
+        description: FK to videos for relevant workout or feature events
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_motion365_videos')
+                field: video_id
+      - name: playback_id
+        description: Shared playback attempt ID for playback events; NULL elsewhere
+      - name: playback_position_seconds
+        description: Playback position in seconds at relevant playback event
+      - name: trainer_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_motion365_trainers')
+                field: trainer_id
+        description: FK to trainers if available (reserved optional context; bookings are in pt_sessions)
+      - name: notification_id
+        description: notification lifecycle identifier; can also be carried on push-attributed checkout events
+      - name: notification_type
+        description: notification label for lifecycle/attributed checkout events
+      - name: device_type
+        description: mobile, tablet or desktop; session context
+      - name: operating_system
+        description: iOS, Android, macOS, Windows; session context
+      - name: platform
+        description: native_app or web
+      - name: app_version
+        description: app version; NULL for web and non-session events
+      - name: session_duration_seconds
+        description: elapsed session time in seconds on app closed events, otherwise NULL
