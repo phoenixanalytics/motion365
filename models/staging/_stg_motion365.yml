@@ -107,7 +107,7 @@ models:
               arguments:
                 values: [1, 3, 6, 9, 12, 1275] 
                 quote: false
-      - name: auto_renew
+      - name: is_auto_renew
         description: default automatic renewal eligibility; false for lifetime and PT
         data_tests:
           - not_null  
