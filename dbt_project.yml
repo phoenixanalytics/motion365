@@ -33,3 +33,5 @@ models:
   motion365_dbt:
     staging:
       +materialized: view
+    marts:
+      +materialized: table
