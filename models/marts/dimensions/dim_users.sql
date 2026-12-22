@@ -19,7 +19,7 @@ SELECT
     gender,
     email,
     registration_timestamp,
-    CAST(registration_timestamp AS DATE) AS registration_date,
+    CONVERT_TIMEZONE('UTC', 'Europe/London', registration_timestamp)::DATE AS registration_date,
     account_status,
     status_updated_timestamp,
     acquisition_channel,

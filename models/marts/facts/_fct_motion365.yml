@@ -1,0 +1,309 @@
+models:     
+  - name: fct_income
+    description: one row per transaction
+    columns:
+      - name: income_id
+        description: unique transaction identifier (PK)
+        data_tests:
+          - unique
+          - not_null
+      - name: user_id
+        description: FK to users
+        data_tests:
+          - not_null    
+          - relationships:
+              arguments:
+                to: ref('dim_users')
+                field: user_id
+      - name: product_id
+        description: FK to products
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_id
+      - name: product_name
+        description: name of workout product
+      - name: income_created_timestamp
+        description: UTC time of transaction
+        data_tests:
+          - not_null    
+      - name: income_created_date
+        description: date of transaction in UK local time
+        data_tests:
+          - not_null    
+      - name: income_service_start_date
+        description: UK local first date of intended service
+        data_tests:
+          - not_null    
+      - name: income_service_end_date
+        description: UK local exclusive end date of intended service
+        data_tests:
+          - not_null
+      - name: income_net_gbp_amount
+        description: GBP amount charged or attempted; negative on refunds. Filter successful transactions for cash collected
+        data_tests:
+          - not_null    
+      - name: income_service
+        description: product category, copied from products
+        data_tests:
+          - not_null    
+      - name: income_service_duration
+        description: Purchased service months; 1275 for lifetime
+        data_tests:
+          - not_null    
+      - name: subscription_id
+        description: Shared identifier across a single video subscription renewal chain; NULL for PT
+      - name: is_auto_renew
+        description: latest auto-renew setting for that particular term; false for failures/refunds/PT/lifetime
+        data_tests:
+          - not_null    
+      - name: auto_renew_cancelled_timestamp
+        description: latest timestamp when auto-renew disabled for this term, if retained
+      - name: income_status
+        description: successful, failed
+        data_tests:
+          - not_null  
+          - accepted_values:
+              arguments:
+                values: ['successful', 'failed']
+      - name: successful_transaction_flag
+        description: 1 if transaction is successful, else 0
+        data_tests:
+          - not_null 
+      - name: successful_payment_flag
+        description: 1 for a successful purchase or renewal transaction, excluding refund transactions
+        data_tests:
+          - not_null 
+      - name: income_transaction_type
+        description: purchase, renewal, refund
+        data_tests:
+          - not_null  
+          - accepted_values:
+              arguments:
+                values: ['purchase', 'renewal', 'refund']
+      - name: refund_flag
+        description: 1 if transaction is a refund, else 0
+        data_tests:
+          - not_null  
+      - name: renewal_flag
+        description: 1 if transaction is a renewal, else 0
+        data_tests:
+          - not_null  
+      - name: renewal_count
+        description: cumulative successful renewals within a subscription chain; 0 for initial purchase and NULL for failed transactions, refunds and PT purchases
+      - name: original_income_id
+        description: FK to original income transaction, populated only for refunds
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('fct_income')
+                field: income_id
+
+
+  - name: fct_pt_sessions
+    description: one row per PT session
+    columns:
+      - name: pt_session_id
+        description: unique booking ID (PK)
+        data_tests:
+          - unique
+          - not_null
+      - name: income_id
+        description: FK to original successful PT income purchase; identifies a specific package entitlement
+        data_tests:
+          - not_null 
+          - relationships:
+              arguments:
+                to: ref('fct_income')
+                field: income_id
+      - name: user_id
+        description: FK to users
+        data_tests:
+          - not_null 
+          - relationships:
+              arguments:
+                to: ref('dim_users')
+                field: user_id
+      - name: trainer_id
+        description: FK to trainers
+        data_tests:
+          - not_null 
+          - relationships:
+              arguments:
+                to: ref('dim_trainers')
+                field: trainer_id
+      - name: trainer_name
+        description: name of personal trainer
+        data_tests:
+          - not_null 
+      - name: trainer_speciality
+        description: workout speciality of personal trainer
+        data_tests:
+          - not_null
+      - name: snapshot_preferred_workout_type
+        description: preferred workout of user
+      - name: session_type
+        description: virtual or in_person
+        data_tests:
+          - not_null  
+          - accepted_values:
+              arguments:
+                values: ['virtual', 'in_person']
+      - name: booking_timestamp
+        description: UTC timestamp at booking
+        data_tests:
+          - not_null    
+      - name: scheduled_start_timestamp
+        description: UTC scheduled start
+        data_tests:
+          - not_null  
+      - name: scheduled_end_timestamp
+        description: UTC scheduled end (60-minute appointment)
+        data_tests:
+          - not_null  
+      - name: scheduled_start_date
+        description: scheduled start date in UK local time
+        data_tests:
+          - not_null  
+      - name: actual_start_timestamp
+        description: Actual UTC start, only for completed appointments
+      - name: actual_end_timestamp
+        description: actual UTC end, only for completed appointments
+      - name: actual_start_date
+        description: Actual start date of appointment in UK Local time, only for completed appointments
+      - name: actual_end_date
+        description: actual end date of appointment in UK local time, only for completed appointments
+      - name: session_status
+        description: completed, cancelled, no_show, scheduled
+        data_tests:
+          - not_null 
+          - accepted_values:
+              arguments:
+                values: ['completed', 'no_show', 'cancelled', 'scheduled']
+      - name: completed_session_flag
+        description: 1 if session is marked as completed, else 0
+        data_tests:
+          - not_null 
+      - name: cancelled_timestamp
+        description: UTC cancellation timestamp if cancelled
+      - name: cancellation_notice_hours
+        description: elapsed hours between cancellation and scheduled appointment start
+      - name: cancelled_by
+        description: cancelled_by user or trainer for cancellations
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['user', 'trainer']
+      - name: forfeited_session_flag
+        description: flag to show a session has been forfeited when a user didn't show up or cancelled within 24 hours of a booked session
+        data_tests:
+          - not_null 
+
+
+  - name: fct_events
+    description: one row per unique event occurrence after deduplication
+    columns:
+      - name: event_record_id
+        description: unique logical event occurrence identifier
+        data_tests:
+          - unique
+          - not_null
+      - name: user_id
+        description: FK to users
+        data_tests:
+          - not_null 
+          - relationships:
+              arguments:
+                to: ref('dim_users')
+                field: user_id
+      - name: event_id
+        description: FK to event_mapping identifying the event type 
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_event_mapping')
+                field: event_id
+      - name: event_name
+        description: name of the event
+        data_tests:
+          - not_null
+      - name: event_timestamp
+        description: UTC time of event
+        data_tests:
+          - not_null 
+      - name: event_date
+        description: date of event in UK local time
+        data_tests:
+          - not_null 
+      - name: screen_id
+        description: FK to screen_mapping if a screen is applicable; NULL for background/payment events
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_screen_mapping')
+                field: screen_id
+      - name: screen_name
+        description: name of the screen on which the event occurred
+      - name: session_id
+        description: Shared observed session ID; NULL for notification send/delivery/failure which may occur outside a session
+      - name: activation_source
+        description: in_app or push_notification when attribution applies; NULL elsewhere
+      - name: payment_activation_screen
+        description: FK to original screen_mapping code. Static throughout a checkout, including backend results
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_screen_mapping')
+                field: screen_id
+      - name: payment_activation_screen_name
+        description: name of the screen where a payment event started
+      - name: checkout_id
+        description: Shared checkout journey ID for payment events; NULL elsewhere
+      - name: product_id
+        description: FK to products for payment/renewal-setting events as applicable
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_id
+      - name: product_name
+        description: name of the workout product
+      - name: payment_amount
+        description: positive GBP amount on successful user-initiated payment event only; not net of refunds
+      - name: video_id
+        description: FK to videos for relevant workout or feature events
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_videos')
+                field: video_id
+      - name: video_name
+        description: name of the workout video
+      - name: playback_id
+        description: Shared playback attempt ID for playback events; NULL elsewhere
+      - name: playback_position_seconds
+        description: Playback position in seconds at relevant playback event
+      - name: trainer_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_trainers')
+                field: trainer_id
+        description: FK to trainers if available (reserved optional context; bookings are in pt_sessions)
+      - name: notification_id
+        description: notification lifecycle identifier; can also be carried on push-attributed checkout events
+      - name: notification_type
+        description: notification label for lifecycle/attributed checkout events
+      - name: device_type
+        description: mobile, tablet or desktop; session context
+      - name: operating_system
+        description: iOS, Android, macOS, Windows; session context
+      - name: platform
+        description: native_app or web
+      - name: app_version
+        description: app version; NULL for web and non-session events
+      - name: session_duration_seconds
+        description: elapsed session time in seconds on app closed events, otherwise NULL
