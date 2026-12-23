@@ -9,7 +9,7 @@ SELECT
     S.screen_name,
     E.session_id,
     E.activation_source,
-    E.payment_activation_screen,
+    E.payment_activation_screen AS payment_activation_screen_id,
     C.screen_name AS payment_activation_screen_name,
     E.checkout_id,
     E.product_id,

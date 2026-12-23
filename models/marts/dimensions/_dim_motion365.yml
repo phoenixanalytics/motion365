@@ -248,4 +248,13 @@ models:
         description: category used for grouping
         data_tests:
           - not_null 
+
       
+  - name: dim_date
+    description: one row per date
+    columns:
+      - name: dt
+        description: date in YYYY-MM-DD
+        data_tests:
+          - unique
+          - not_null

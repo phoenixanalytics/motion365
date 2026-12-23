@@ -60,7 +60,7 @@ models:
         data_tests:
           - not_null    
       - name: auto_renew_cancelled_timestamp
-        description: latest timestamp when auto-renew disabled for this term, if retained
+        description: latest timestamp when auto-renew disabled for this term
       - name: income_status
         description: successful, failed
         data_tests:
@@ -251,7 +251,7 @@ models:
         description: Shared observed session ID; NULL for notification send/delivery/failure which may occur outside a session
       - name: activation_source
         description: in_app or push_notification when attribution applies; NULL elsewhere
-      - name: payment_activation_screen
+      - name: payment_activation_screen_id
         description: FK to original screen_mapping code. Static throughout a checkout, including backend results
         data_tests:
           - relationships:
@@ -283,9 +283,9 @@ models:
       - name: video_name
         description: name of the workout video
       - name: playback_id
-        description: Shared playback attempt ID for playback events; NULL elsewhere
+        description: shared playback attempt ID for playback events; NULL elsewhere
       - name: playback_position_seconds
-        description: Playback position in seconds at relevant playback event
+        description: playback position in seconds at relevant playback event
       - name: trainer_id
         data_tests:
           - relationships:
@@ -307,3 +307,375 @@ models:
         description: app version; NULL for web and non-session events
       - name: session_duration_seconds
         description: elapsed session time in seconds on app closed events, otherwise NULL
+
+
+  - name: fct_sessions
+    description: one row per session
+    columns:
+      - name: user_id
+        description: FK to users
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_users')
+                field: user_id
+      - name: session_id
+        description: unique session ID
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_events')
+                field: session_id
+      - name: event_date
+        description: UK local session start date
+        data_tests:
+          - not_null 
+      - name: first_event
+        description: first observed UTC timestamp
+        data_tests:
+          - not_null
+      - name: last_event
+        description: last observed UTC timestamp
+        data_tests:
+          - not_null
+      - name: session_duration_seconds
+        description: reported or estimated duration
+        data_tests:
+          - not_null
+      - name: duration_source
+        description: reported or estimated
+        data_tests:
+          - not_null
+      - name: registration_session_flag
+        description: identifies initial registration sessions
+        data_tests:
+          - not_null
+      - name: qualifying_session_flag
+        description: 1 for sessions lasting at least 15 seconds, else 0
+        data_tests:
+          - not_null
+
+
+  - name: fct_daily_user_activity
+    description: one row per active user per day
+    columns:
+      - name: activity_date
+        description: date of user activity
+        data_tests:
+          - not_null
+      - name: user_id
+        description: FK to users
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_users')
+                field: user_id
+      - name: user_is_active
+        description: equal to 1 for easy summing in metrics
+        data_tests:
+          - not_null
+      - name: qualifying_session_count
+        description: number of active sessions per day
+        data_tests:
+          - not_null
+      - name: registration_session_flag
+        description: identifies activity during registration process
+        data_tests:
+          - not_null 
+          - accepted_values:
+              arguments:
+                values: [0, 1] 
+                quote: false
+      - name: returning_activity_flag
+        description: 1 for each active day excluding activity during the registration process
+        data_tests:
+          - not_null 
+          - accepted_values:
+              arguments:
+                values: [0, 1] 
+                quote: false
+
+
+  - name: fct_workout_playbacks
+    description: one row per video playback
+    columns:
+      - name: user_id
+        description: FK to users
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_users')
+                field: user_id
+      - name: playback_id
+        description: unique playback ID
+        data_tests:
+          - unique
+          - not_null
+      - name: session_id
+        description: session ID
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_events')
+                field: session_id
+      - name: video_id
+        description: wourkout video ID
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_video')
+                field: video_id
+      - name: video_name
+        description: name of workout video
+        data_tests:
+          - not_null
+      - name: event_date
+        description: date of the workout
+        data_tests:
+          - not_null
+      - name: first_playback_event
+        description: timestamp when video payback first started
+        data_tests:
+          - not_null
+      - name: last_playback_event
+        description: timestamp of last playback event
+        data_tests:
+          - not_null
+      - name: workout_started
+        description: 1 if workout was started
+        data_tests:
+          - not_null 
+          - accepted_values:
+              arguments:
+                values: [0, 1] 
+                quote: false
+      - name: workout_paused
+        description: 1 if workout was paused
+        data_tests:
+          - not_null 
+          - accepted_values:
+              arguments:
+                values: [0, 1] 
+                quote: false
+      - name: workout_resumed
+        description: 1 if workout was resumed
+        data_tests:
+          - not_null 
+          - accepted_values:
+              arguments:
+                values: [0, 1] 
+                quote: false
+      - name: workout_abandoned
+        description: 1 if workout was abandoned
+        data_tests:
+          - not_null 
+          - accepted_values:
+              arguments:
+                values: [0, 1] 
+                quote: false
+      - name: workout_completed
+        description: 1 if workout was completed
+        data_tests:
+          - not_null 
+          - accepted_values:
+              arguments:
+                values: [0, 1] 
+                quote: false
+      - name: playback_position_seconds
+        description: maximum playback position in seconds during session
+        data_tests:
+          - not_null
+
+
+  - name: fct_checkouts
+    description: one row per checkout journey
+    columns:
+      - name: user_id
+        description: FK to users
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_users')
+                field: user_id
+      - name: checkout_id
+        description: unique checkout ID
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_events')
+                field: checkout_id
+      - name: session_id
+        description: session ID
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_sessions')
+                field: session_id
+      - name: payment_activation_screen_id
+        description: payment screen ID
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_screen_mapping')
+                field: screen_id
+      - name: payment_activation_screen_name
+        description: name of payment screen
+        data_tests:
+          - not_null
+      - name: activation_source
+        description: in_app or push_notification
+        data_tests:
+          - not_null
+      - name: product_id
+        description: ID of product being purchased
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_id
+      - name: product_name
+        description: name of product being purchased
+        data_tests:
+          - not_null
+      - name: event_date
+        description: date of attempted payment
+        data_tests:
+          - not_null
+      - name: first_payment_event
+        description: timestamp when payment first started
+        data_tests:
+          - not_null
+      - name: last_payment_event
+        description: timestamp of last payment event
+        data_tests:
+          - not_null
+      - name: payment_started
+        description: 1 if payment was started
+        data_tests:
+          - not_null 
+          - accepted_values:
+              arguments:
+                values: [0, 1] 
+                quote: false
+      - name: payment_abandoned
+        description: 1 if payment was abandoned
+        data_tests:
+          - not_null 
+          - accepted_values:
+              arguments:
+                values: [0, 1] 
+                quote: false
+      - name: payment_failed
+        description: 1 if payment failed
+        data_tests:
+          - not_null 
+          - accepted_values:
+              arguments:
+                values: [0, 1] 
+                quote: false
+      - name: payment_successful
+        description: 1 if payment was successful
+        data_tests:
+          - not_null 
+          - accepted_values:
+              arguments:
+                values: [0, 1] 
+                quote: false
+
+
+  - name: fct_subscription_terms
+    description: one row per subscription term
+    columns:
+      - name: income_id
+        description: FK to income
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_income')
+                field: income_id
+      - name: user_id
+        description: FK to users
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_users')
+                field: user_id
+      - name: subscription_id
+        description: unique subscription ID
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_income')
+                field: subscription_id
+      - name: product_id
+        description: ID of product purchased
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_id
+      - name: product_name
+        description: name of product purchased
+        data_tests:
+          - not_null
+      - name: income_service
+        description: should be premium video across all rows
+        data_tests:
+          - not_null
+      - name: income_service_duration
+        description: length of premium video subscription; 1275 for lifetime
+        data_tests:
+          - not_null
+      - name: subscription_start_date
+        description: date of subscription start
+        data_tests:
+          - not_null
+      - name: subscription_end_date
+        description: date of subscription end
+        data_tests:
+          - not_null 
+      - name: payment_timestamp
+        description: timestamp of subscription payment
+        data_tests:
+          - not_null 
+      - name: renewal_count
+        description: cumulative successful renewals within a subscription chain
+        data_tests:
+          - not_null 
+      - name: renewal_flag
+        description: 1 if transaction is a renewal, else 0
+        data_tests:
+          - not_null 
+          - accepted_values:
+              arguments:
+                values: [0, 1] 
+                quote: false
+      - name: is_auto_renew
+        description: latest auto-renew setting for that particular term
+        data_tests:
+          - not_null 
+      - name: auto_renew_cancelled_timestamp
+        description: latest timestamp when auto-renew disabled for this term 
+      - name: subscription_payment_amount
+        description: revenue generated from subscription payment
+        data_tests:
+          - not_null 
+          
