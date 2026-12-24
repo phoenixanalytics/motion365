@@ -430,7 +430,7 @@ models:
           - not_null
           - relationships:
               arguments:
-                to: ref('dim_video')
+                to: ref('dim_videos')
                 field: video_id
       - name: video_name
         description: name of workout video
@@ -676,6 +676,59 @@ models:
         description: latest timestamp when auto-renew disabled for this term 
       - name: subscription_payment_amount
         description: revenue generated from subscription payment
+        data_tests:
+          - not_null 
+
+
+  - name: fct_feature_engagement
+    description: one row per user per session per event date with feature engagement
+    columns:
+      - name: user_id
+        description: FK to users
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_users')
+                field: user_id
+      - name: session_id
+        description: session ID
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_sessions')
+                field: session_id
+      - name: event_date
+        description: event of feature engagement
+        data_tests:
+          - not_null
+      - name: video_favourited_count
+        description: count of videos added to favourites
+        data_tests:
+          - not_null 
+      - name: video_unfavourited_count
+        description: count of videos removed from favourites
+        data_tests:
+          - not_null 
+      - name: collection_created_count
+        description: count of workout collections created
+        data_tests:
+          - not_null 
+      - name: video_added_to_collection_count
+        description: count of workout videos added to collections
+        data_tests:
+          - not_null 
+      - name: goal_created_count
+        description: count of workout goals created
+        data_tests:
+          - not_null 
+      - name: progress_dashboard_viewed_count
+        description: count of progress dashboard views
+        data_tests:
+          - not_null 
+      - name: recommendation_clicked_count
+        description: count of workout recommendation clicks
         data_tests:
           - not_null 
           

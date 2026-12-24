@@ -1,0 +1,165 @@
+models:
+  - name: mart_acquisition_activity
+    description: one row per reporting period per grain
+    columns:
+      - name: period_grain
+        description: day, month or quarter
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['day', 'month', 'quarter']
+  - name: period_start
+    description: start of reporting period
+    data_tests:
+        - not_null
+  - name: active_users
+    description: count of unique active users in period
+    data_tests:
+      - not_null
+  - name: qualifying_sessions
+    description: count of qualifying sessions in period
+    data_tests:
+      - not_null
+  - name: registrations
+    description: count of registrations in period
+    data_tests:
+      - not_null
+      
+
+  - name: mart_product_engagement
+    description: one row per reporting period per grain
+    columns:
+      - name: period_grain
+        description: day, month or quarter
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['day', 'month', 'quarter']
+      - name: period_start
+        description: start of reporting period
+        data_tests:
+          - not_null
+      - name: users_started_workout
+        description: count of unique users who started a workout
+        data_tests:
+          - not_null
+      - name: workouts_started
+        description: count of workouts started
+        data_tests:
+          - not_null
+      - name: workouts_completed
+        description: count of workouts completed
+        data_tests:
+          - not_null
+      - name: workout_completion_rate
+        description: percentage of workouts completed to workouts started
+      - name: workouts_abandoned
+        description: count of workouts abandoned
+        data_tests:
+          - not_null
+      - name: favourites_adoption
+        description: count of unique users who added a video to their favourites
+        data_tests:
+          - not_null
+      - name: videos_favourited
+        description: count of videos added to favourites
+        data_tests:
+          - not_null
+      - name: collections_adoption
+        description: count of unique users who created a video collection
+        data_tests:
+          - not_null
+      - name: collections_created
+        description: count of collections created
+        data_tests:
+          - not_null
+      - name: collections_utilisation
+        description: count of unique users who added a video to their collection
+        data_tests:
+          - not_null
+      - name: videos_added_to_collections
+        description: count of videos added to collections
+        data_tests:
+          - not_null
+      - name: goals_adoption
+        description: count of unique users who added a goal to their profile
+        data_tests:
+          - not_null
+      - name: goals_created
+        description: count of goals created
+        data_tests:
+          - not_null
+      - name: progress_dashboard_adoption
+        description: count of unique users who viewed their progress dashboard
+        data_tests:
+          - not_null
+      - name: progress_dashboard_views
+        description: count of progress dashboard views
+        data_tests:
+          - not_null
+      - name: recommendation_adoption
+        description: count of unique users who clicked a workout recommendation
+        data_tests:
+         - not_null
+      - name: recommendation_clicks
+        description: count of workout recommendation clicks
+        data_tests:
+          - not_null
+      - name: virtual_pt_users
+        description: count of unique virtual PT users
+        data_tests:
+          - not_null
+      - name: virtual_pt_sessions_scheduled
+        description: count of virtual PT sessions scheduled to take place in the reporting period
+        data_tests:
+          - not_null
+      - name: virtual_pt_sessions_completed
+        description: count of virtual PT sessions completed
+        data_tests:
+          - not_null
+      - name: virtual_pt_session_completion_rate
+        description: percentage of virtual PT sessions completed to virtual PT sessions scheduled
+      - name: virtual_pt_session_no_shows
+        description: count of virtual PT sessions no shows
+        data_tests:
+          - not_null
+      - name: virtual_pt_sessions_cancelled
+        description: count of virtual PT sessions cancelled
+        data_tests:
+          - not_null
+      - name: virtual_pt_session_cancellation_rate
+        description: percentage of virtual PT sessions cancelled to virtual PT sessions scheduled
+      - name: virtual_forfeited_pt_sessions
+        description: count of virtual PT sessions forfeited
+        data_tests:
+          - not_null
+      - name: in_person_pt_users
+        description: count of unique in-person PT users
+        data_tests:
+          - not_null
+      - name: in_person_pt_sessions_scheduled
+        description: count of in-person PT sessions scheduled to take place in the reporting period
+        data_tests:
+          - not_null
+      - name: in_person_pt_sessions_completed
+        description: count of in-person PT sessions completed
+        data_tests:
+          - not_null
+      - name: in_person_pt_session_completion_rate
+        description: percentage of in-person PT sessions completed to in-person PT sessions scheduled
+      - name: in_person_pt_session_no_shows
+        description: count of in-person PT sessions no shows
+        data_tests:
+          - not_null
+      - name: in_person_pt_sessions_cancelled
+        description: count of in-person PT sessions cancelled
+        data_tests:
+          - not_null
+      - name: in_person_pt_session_cancellation_rate
+        description: percentage of in-person PT sessions cancelled to in-person PT sessions scheduled
+      - name: in_person_forfeited_pt_sessions
+        description: count of in-person PT sessions forfeited
+        data_tests:
+          - not_null

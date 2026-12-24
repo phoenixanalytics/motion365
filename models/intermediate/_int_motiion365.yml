@@ -1,0 +1,17 @@
+models:     
+  - name: int_reporting_dates
+    description: one row per dates at daily, monthly and quarterly grains
+    columns:
+      - name: dt
+        description: date of reporting period
+        data_tests:
+          - not_null
+      - name: period_grain
+        description: day, month or quarter
+        data_tests:
+          - not_null    
+      - name: period_start
+        description: start of reporting period
+        data_tests:
+          - not_null
+      
