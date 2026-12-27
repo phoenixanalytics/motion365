@@ -115,12 +115,16 @@ models:
         description: count of virtual PT sessions scheduled to take place in the reporting period
         data_tests:
           - not_null
+      - name: virtual_pt_sessions_finalised
+        description: count of virtual PT sessions with status completed, cancelled or no show in the reporting period
+        data_tests:
+          - not_null
       - name: virtual_pt_sessions_completed
         description: count of virtual PT sessions completed
         data_tests:
           - not_null
       - name: virtual_pt_session_completion_rate
-        description: percentage of virtual PT sessions completed to virtual PT sessions scheduled
+        description: percentage of virtual PT sessions completed compared to virtual PT sessions finalised
       - name: virtual_pt_session_no_shows
         description: count of virtual PT sessions no shows
         data_tests:
@@ -130,7 +134,7 @@ models:
         data_tests:
           - not_null
       - name: virtual_pt_session_cancellation_rate
-        description: percentage of virtual PT sessions cancelled to virtual PT sessions scheduled
+        description: percentage of virtual PT sessions cancelled compared to virtual PT sessions finalised
       - name: virtual_forfeited_pt_sessions
         description: count of virtual PT sessions forfeited
         data_tests:
@@ -143,12 +147,16 @@ models:
         description: count of in-person PT sessions scheduled to take place in the reporting period
         data_tests:
           - not_null
+      - name: in_person_pt_sessions_finalised
+        description: count of in-person PT sessions with status completed, cancelled or no show in the reporting period
+        data_tests:
+          - not_null
       - name: in_person_pt_sessions_completed
         description: count of in-person PT sessions completed
         data_tests:
           - not_null
       - name: in_person_pt_session_completion_rate
-        description: percentage of in-person PT sessions completed to in-person PT sessions scheduled
+        description: percentage of in-person PT sessions completed compared to in-person PT sessions finalised
       - name: in_person_pt_session_no_shows
         description: count of in-person PT sessions no shows
         data_tests:
@@ -158,8 +166,193 @@ models:
         data_tests:
           - not_null
       - name: in_person_pt_session_cancellation_rate
-        description: percentage of in-person PT sessions cancelled to in-person PT sessions scheduled
+        description: percentage of in-person PT sessions cancelled compared to in-person PT sessions finalised
       - name: in_person_forfeited_pt_sessions
         description: count of in-person PT sessions forfeited
         data_tests:
           - not_null
+
+
+  - name: mart_checkout_conversion
+    description: one row per reporting period, grain, activation screen name and activation source
+    columns:
+      - name: period_grain
+        description: day, month or quarter
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['day', 'month', 'quarter']
+      - name: period_start
+        description: start of reporting period
+        data_tests:
+          - not_null
+      - name: payment_activation_screen_name
+        description: name of payment screen
+        data_tests:
+          - not_null
+      - name: activation_source
+        description: in_app or push_notification
+        data_tests:
+          - not_null
+      - name: payments_started
+        description: count of payments started
+        data_tests:
+          - not_null
+      - name: payments_abandoned
+        description: count of payments abandoned
+        data_tests:
+          - not_null
+      - name: payments_failed
+        description: count of failed payments
+        data_tests:
+          - not_null
+      - name: payments_successful
+        description: count of successful payments
+        data_tests:
+          - not_null
+      - name: conversion_rate
+        description: percentage of successful payments compared to payment starts
+      - name: payment_abandonment_rate
+        description: percentage of abandoned payments compared to payment starts
+      - name: payment_failure_rate
+        description: percentage of failed payments compared to payment starts
+
+
+  - name: mart_subscription_performance
+    description: one row per reporting period, grain and subscription product
+    columns:
+      - name: period_grain
+        description: day, month or quarter
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['day', 'month', 'quarter']
+      - name: period_start
+        description: first date of reporting period
+        data_tests:
+          - not_null
+      - name: period_end
+        description: last date of reporting period
+        data_tests:
+          - not_null
+      - name: product_id
+        description: subscription product identifier
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_id
+      - name: product_name
+        description: subscription product name
+        data_tests:
+          - not_null
+      - name: active_subscribers
+        description: unique users with an active subscription of this product at period end
+        data_tests:
+          - not_null
+      - name: active_subscriptions
+        description: unique subscription chains active for this product at period end
+        data_tests:
+          - not_null
+      - name: new_subscriptions
+        description: initial subscription terms commencing within the reporting period
+        data_tests:
+          - not_null
+      - name: renewed_subscriptions
+        description: renewed subscription terms commencing within the reporting period
+        data_tests:
+          - not_null
+      - name: churned_subscriptions
+        description: unique subscription chains expiring without continuous renewal during the period
+        data_tests:
+          - not_null
+      - name: users_with_lapsed_subscription
+        description: unique users experiencing a subscription lapse for this product during the period
+        data_tests:
+          - not_null
+
+
+  - name: mart_revenue_by_product
+    description: one row per reporting period, grain and product
+    columns:
+      - name: period_grain
+        description: day, month or quarter
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['day', 'month', 'quarter']
+      - name: period_start
+        description: first date of reporting period
+        data_tests:
+          - not_null
+      - name: product_id
+        description: product identifier
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_id
+      - name: product_name
+        description: product name
+        data_tests:
+          - not_null
+      - name: income_service
+        description: premium video or virtual / in-person PT
+        data_tests:
+          - not_null
+      - name: paying_users
+        description: count of unique paying users
+        data_tests:
+          - not_null
+      - name: net_revenue
+        description: total revenue net of refunds
+        data_tests:
+          - not_null
+      - name: arppu
+        description: average revenue per paying user
+
+
+  - name: mart_revenue
+    description: one row per reporting period, grain and product
+    columns:
+      - name: period_grain
+        description: day, month or quarter
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['day', 'month', 'quarter']
+      - name: period_start
+        description: first date of reporting period
+        data_tests:
+          - not_null
+      - name: active_users
+        description: count of active users
+        data_tests:
+          - not_null
+      - name: paying_users
+        description: count of paying users
+        data_tests:
+          - not_null
+      - name: revenue_before_refunds
+        description: total revenue before refunds are deducted
+        data_tests:
+          - not_null
+      - name: refund_amount
+        description: total amount of refunds
+        data_tests:
+          - not_null
+      - name: net_revenue
+        description: total revenue net of refunds
+        data_tests:
+          - not_null
+      - name: arpu
+        description: average revenue per user
+      - name: arppu
+        description: average revenue per paying user
+        
