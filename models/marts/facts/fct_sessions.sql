@@ -1,4 +1,4 @@
-WITH unique_sessions AS
+WITH unique_sessions AS 
 (SELECT user_id,
         session_id,
         MIN(event_date) AS event_date,
@@ -34,7 +34,8 @@ session_length AS
         registration_session_flag
 FROM session_duration_calc)
 
-SELECT user_id,
+SELECT 
+        user_id,
         session_id,
         event_date,
         first_event,

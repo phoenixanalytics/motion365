@@ -318,7 +318,7 @@ models:
 
 
   - name: mart_revenue
-    description: one row per reporting period, grain and product
+    description: one row per reporting period and grain
     columns:
       - name: period_grain
         description: day, month or quarter
@@ -355,4 +355,141 @@ models:
         description: average revenue per user
       - name: arppu
         description: average revenue per paying user
+
+
+  - name: mart_registration_retention
+    description: one row per reporting period and grain
+    columns:
+      - name: period_grain
+        description: month or quarter
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['month', 'quarter']
+      - name: period_start
+        description: first date of reporting period
+        data_tests:
+          - not_null
+      - name: registered_users
+        description: count of registered users
+        data_tests:
+          - not_null
+      - name: day_1_eligible
+        description: registered users with a fully observed D1 retention window
+        data_tests:
+          - not_null
+      - name: day_7_eligible
+        description: registered users with a fully observed D7 retention window
+        data_tests:
+          - not_null
+      - name: day_30_eligible
+        description: registered users with a fully observed D30 retention window
+        data_tests:
+          - not_null
+      - name: day_1_retained
+        description: count of active users active on day 1 after registration
+        data_tests:
+          - not_null
+      - name: day_7_retained
+        description: count of active users active between days 2 and 7 after registration
+        data_tests:
+          - not_null
+      - name: day_30_retained
+        description: count of active users active between days 24 and 30 after registration
+        data_tests:
+          - not_null
+      - name: registration_retention_day_1
+        description: retained D1 users as a percentage of eligible D1 registered users
+      - name: registration_retention_day_7
+        description: retained D7 users as a percentage of eligible D7 registered users
+      - name: registration_retention_day_30
+        description: retained D30 users as a percentage of eligible D30 registered users
+
+  
+  - name: mart_app_retention
+    description: one row per reporting period and grain
+    columns:
+      - name: period_grain
+        description: month or quarter
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['month', 'quarter']
+      - name: period_start
+        description: first date of reporting period
+        data_tests:
+          - not_null
+      - name: cohort_users
+        description: unique users with qualifying non-registration activity in the 30 days preceding the reporting period
+        data_tests:
+          - not_null
+      - name: day_1_eligible
+        description: cohort users with a fully observed D1 retention window
+        data_tests:
+          - not_null
+      - name: day_7_eligible
+        description: cohort users with a fully observed D7 retention window
+        data_tests:
+          - not_null
+      - name: day_30_eligible
+        description: cohort users with a fully observed D30 retention window
+        data_tests:
+          - not_null
+      - name: day_1_retained
+        description: count of cohort users active on day 1 after the start of the reporting period
+        data_tests:
+          - not_null
+      - name: day_7_retained
+        description: count of cohort users active between days 2 and 7 after the start of the reporting period
+        data_tests:
+          - not_null
+      - name: day_30_retained
+        description: count of cohort users active between days 24 and 30 after the start of the reporting period
+        data_tests:
+          - not_null
+      - name: app_retention_day_1
+        description: retained D1 users as a percentage of eligible D1 cohort users
+      - name: app_retention_day_7
+        description: retained D7 users as a percentage of eligible D7 cohort users
+      - name: app_retention_day_30
+        description: retained D30 users as a percentage of eligible D30 cohort users
+
+
+  - name: mart_customer_segments
+    description: one row per reporting period, grain and combination of customer segmentation attributes
+    columns:
+      - name: period_grain
+        description: day, month or quarter
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['day', 'month', 'quarter']
+      - name: period_start
+        description: first date of reporting period
+        data_tests:
+          - not_null
+      - name: age_generation
+        description: age generation of the user
+        data_tests:
+          - not_null
+      - name: registration_platform
+        description: "registration platform: iOS, Android or web"
+        data_tests:
+          - not_null 
+          - accepted_values:
+              arguments:
+                values: ['iOS', 'Android', 'web']
+      - name: fitness_level
+        description: latest self-reported fitness level
+      - name: fitness_goal
+        description: latest self-reported fitness goal
+      - name: preferred_workout_type
+        description: latest preferred workout category
+      - name: user_count
+        description: count of users registered in period
+        data_tests:
+          - not_null
         
