@@ -10,7 +10,7 @@ def get_connection():
         warehouse=os.environ["SNOWFLAKE_WAREHOUSE"],
         role=os.environ["SNOWFLAKE_ROLE"],
         database="MOTION365",
-        schema="RAW",
+        schema="DEV_AMYBIRDEE",
         authenticator="SNOWFLAKE_JWT",
         private_key_file=os.environ["SNOWFLAKE_KEY_PATH"],
         private_key_password=os.environ[
